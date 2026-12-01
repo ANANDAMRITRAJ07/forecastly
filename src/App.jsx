@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
 import Forecast from "./components/Forecast";
+import { getTheme } from "./utils/getTheme";
 
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
@@ -12,6 +13,8 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [unit, setUnit] = useState(() => localStorage.getItem("unit") || "C");
+
+  const theme = getTheme(weather);
 
   async function fetchForecast(lat, lon) {
     try {
@@ -98,7 +101,7 @@ function App() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-sky-100 px-4 py-16">
+    <main className={`min-h-screen px-4 py-16 ${theme.bg} ${theme.text}`}>
       <div className="mx-auto max-w-md">
         <h1 className="mb-6 text-center text-3xl font-bold">Weather App</h1>
 
@@ -106,19 +109,23 @@ function App() {
 
         <button
           onClick={fetchByLocation}
-          className="mt-3 w-full rounded-lg bg-white px-4 py-2 text-sm font-medium shadow hover:bg-slate-50"
+          className="mt-3 w-full rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow hover:bg-slate-50"
         >
           📍 Use my location
         </button>
 
         {loading && <p className="mt-6 text-center">Loading...</p>}
-        {error && <p className="mt-6 text-center text-red-600">{error}</p>}
+        {error && (
+          <p className="mt-6 rounded-lg bg-white p-3 text-center text-red-600 shadow">
+            {error}
+          </p>
+        )}
 
         {weather && (
           <>
             <button
               onClick={toggleUnit}
-              className="mt-4 rounded-lg bg-white px-4 py-1 text-sm font-medium shadow"
+              className="mt-4 rounded-lg bg-white px-4 py-1 text-sm font-medium text-slate-900 shadow"
             >
               Switch to °{unit === "C" ? "F" : "C"}
             </button>
