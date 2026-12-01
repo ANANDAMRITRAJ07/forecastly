@@ -1,23 +1,40 @@
 import { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
+import Forecast from "./components/Forecast";
 
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
+const BASE_URL = "https://api.openweathermap.org/data/2.5";
 
 function App() {
   const [weather, setWeather] = useState(null);
+  const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [unit, setUnit] = useState(() => localStorage.getItem("unit") || "C");
+
+  async function fetchForecast(lat, lon) {
+    try {
+      const res = await fetch(
+        `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`
+      );
+      if (res.ok) {
+        setForecast(await res.json());
+      }
+    } catch {
+      // Forecast is a bonus: if it fails, the main card still works
+    }
+  }
 
   async function fetchByQuery(query) {
     setLoading(true);
     setError("");
     setWeather(null);
+    setForecast(null);
 
     try {
       const res = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?${query}&units=metric&appid=${API_KEY}`
+        `${BASE_URL}/weather?${query}&units=metric&appid=${API_KEY}`
       );
 
       if (!res.ok) {
@@ -29,6 +46,8 @@ function App() {
       const data = await res.json();
       setWeather(data);
       localStorage.setItem("lastCity", data.name);
+
+      await fetchForecast(data.coord.lat, data.coord.lon);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -104,6 +123,7 @@ function App() {
               Switch to °{unit === "C" ? "F" : "C"}
             </button>
             <WeatherCard data={weather} unit={unit} />
+            {forecast && <Forecast data={forecast} unit={unit} />}
           </>
         )}
       </div>
