@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
 
@@ -29,12 +29,20 @@ function App() {
 
       const data = await res.json();
       setWeather(data);
+      localStorage.setItem("lastCity", data.name);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    const savedCity = localStorage.getItem("lastCity");
+    if (savedCity) {
+      fetchWeather(savedCity);
+    }
+  }, []);
 
   return (
     <main className="min-h-screen bg-sky-100 px-4 py-16">
