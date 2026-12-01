@@ -10,16 +10,14 @@ function App() {
   const [error, setError] = useState("");
   const [unit, setUnit] = useState(() => localStorage.getItem("unit") || "C");
 
-  async function fetchWeather(city) {
+  async function fetchByQuery(query) {
     setLoading(true);
     setError("");
     setWeather(null);
 
     try {
       const res = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
-          city
-        )}&units=metric&appid=${API_KEY}`
+        `https://api.openweathermap.org/data/2.5/weather?${query}&units=metric&appid=${API_KEY}`
       );
 
       if (!res.ok) {
@@ -36,6 +34,35 @@ function App() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function fetchWeather(city) {
+    return fetchByQuery(`q=${encodeURIComponent(city)}`);
+  }
+
+  function fetchByLocation() {
+    if (!navigator.geolocation) {
+      setError("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        fetchByQuery(`lat=${latitude}&lon=${longitude}`);
+      },
+      (err) => {
+        setLoading(false);
+        setError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission denied"
+            : "Could not get your location"
+        );
+      }
+    );
   }
 
   function toggleUnit() {
@@ -57,6 +84,13 @@ function App() {
         <h1 className="mb-6 text-center text-3xl font-bold">Weather App</h1>
 
         <SearchBar onSearch={fetchWeather} />
+
+        <button
+          onClick={fetchByLocation}
+          className="mt-3 w-full rounded-lg bg-white px-4 py-2 text-sm font-medium shadow hover:bg-slate-50"
+        >
+          📍 Use my location
+        </button>
 
         {loading && <p className="mt-6 text-center">Loading...</p>}
         {error && <p className="mt-6 text-center text-red-600">{error}</p>}
