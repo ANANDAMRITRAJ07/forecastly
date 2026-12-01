@@ -8,6 +8,7 @@ function App() {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [unit, setUnit] = useState(() => localStorage.getItem("unit") || "C");
 
   async function fetchWeather(city) {
     setLoading(true);
@@ -37,6 +38,12 @@ function App() {
     }
   }
 
+  function toggleUnit() {
+    const next = unit === "C" ? "F" : "C";
+    setUnit(next);
+    localStorage.setItem("unit", next);
+  }
+
   useEffect(() => {
     const savedCity = localStorage.getItem("lastCity");
     if (savedCity) {
@@ -53,7 +60,18 @@ function App() {
 
         {loading && <p className="mt-6 text-center">Loading...</p>}
         {error && <p className="mt-6 text-center text-red-600">{error}</p>}
-        {weather && <WeatherCard data={weather} />}
+
+        {weather && (
+          <>
+            <button
+              onClick={toggleUnit}
+              className="mt-4 rounded-lg bg-white px-4 py-1 text-sm font-medium shadow"
+            >
+              Switch to °{unit === "C" ? "F" : "C"}
+            </button>
+            <WeatherCard data={weather} unit={unit} />
+          </>
+        )}
       </div>
     </main>
   );
