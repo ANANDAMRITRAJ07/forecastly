@@ -103,67 +103,68 @@ function App() {
   }, []);
 
   return (
-    <main className={`relative min-h-screen px-4 py-16 ${theme.text}`}>
-      <WeatherBackground theme={theme} />
+   <main className={`relative min-h-screen px-4 py-16 ${theme.text}`}>
+    <WeatherBackground theme={theme} />
 
-      <div className="relative z-10 mx-auto max-w-md">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 text-center text-4xl font-extrabold drop-shadow"
+    <div className="relative z-10 mx-auto max-w-md">
+      <motion.h1
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-6 text-center text-4xl font-extrabold drop-shadow"
+      >
+        Weather App ⛅
+      </motion.h1>
+
+      <SearchBar onSearch={fetchWeather} theme={theme} />
+
+      <motion.button
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.97 }}
+        onClick={fetchByLocation}
+        className={`mt-3 w-full rounded-xl border px-4 py-2 text-sm font-semibold shadow-lg backdrop-blur-md ${theme.card}`}
+      >
+        📍 Use my location
+      </motion.button>
+
+      {loading && (
+        <div className="mt-10 flex justify-center">
+          <motion.div
+            className="h-10 w-10 rounded-full border-4 border-current/25 border-t-current"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
+          />
+        </div>
+      )}
+
+      {error && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, x: [0, -8, 8, -6, 6, 0] }}
+          transition={{ duration: 0.5 }}
+          className="mt-6 rounded-xl bg-white p-3 text-center font-medium text-red-600 shadow-lg"
         >
-          Weather App ⛅
-        </motion.h1>
+          {error}
+        </motion.p>
+      )}
 
-        <SearchBar onSearch={fetchWeather} />
-
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={fetchByLocation}
-          className="mt-3 w-full rounded-xl border border-white/30 bg-white/20 px-4 py-2 text-sm font-medium shadow-lg backdrop-blur-md"
-        >
-          📍 Use my location
-        </motion.button>
-
-        {loading && (
-          <div className="mt-10 flex justify-center">
-            <motion.div
-              className="h-10 w-10 rounded-full border-4 border-white/30 border-t-white"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-            />
-          </div>
-        )}
-
-        {error && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, x: [0, -8, 8, -6, 6, 0] }}
-            transition={{ duration: 0.5 }}
-            className="mt-6 rounded-xl bg-white p-3 text-center text-red-600 shadow-lg"
+      {weather && (
+        <>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={toggleUnit}
+            className={`mt-4 rounded-full border px-4 py-1 text-sm font-semibold shadow backdrop-blur-md ${theme.card}`}
           >
-            {error}
-          </motion.p>
-        )}
-
-        {weather && (
-          <>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.92 }}
-              onClick={toggleUnit}
-              className="mt-4 rounded-full border border-white/30 bg-white/20 px-4 py-1 text-sm font-medium shadow backdrop-blur-md"
-            >
-              Switch to °{unit === "C" ? "F" : "C"}
-            </motion.button>
-            <WeatherCard data={weather} unit={unit} />
-            {forecast && <Forecast data={forecast} unit={unit} />}
-          </>
-        )}
-      </div>
-    </main>
-  );
+            Switch to °{unit === "C" ? "F" : "C"}
+          </motion.button>
+          <WeatherCard data={weather} unit={unit} theme={theme} />
+          {forecast && <Forecast data={forecast} unit={unit} theme={theme} />}
+        </>
+      )}
+    </div>
+  </main>
+ 
+);
 }
 
 export default App;

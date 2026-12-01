@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 
-function SearchBar({ onSearch }) {
+function SearchBar({ onSearch, theme }) {
   const [city, setCity] = useState("");
 
   function handleSubmit(e) {
@@ -18,7 +18,7 @@ function SearchBar({ onSearch }) {
         value={city}
         onChange={(e) => setCity(e.target.value)}
         placeholder="Search city..."
-        className="flex-1 rounded-xl border border-white/30 bg-white/20 px-4 py-3 text-inherit shadow-lg backdrop-blur-md outline-none placeholder:text-inherit placeholder:opacity-60 focus:border-white/70 focus:bg-white/30"
+        className={`flex-1 rounded-xl border px-4 py-3 text-inherit shadow-lg backdrop-blur-md outline-none placeholder:text-inherit placeholder:opacity-70 focus:border-white ${theme.card}`}
       />
       <motion.button
         type="submit"

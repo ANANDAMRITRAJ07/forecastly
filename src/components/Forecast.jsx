@@ -42,7 +42,7 @@ const item = {
   show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 140, damping: 14 } },
 };
 
-function Forecast({ data, unit }) {
+function Forecast({ data, unit, theme }) {
   const days = groupByDay(data.list, data.city.timezone).slice(0, 5);
   const convert = (c) => Math.round(unit === "C" ? c : (c * 9) / 5 + 32);
 
@@ -58,9 +58,9 @@ function Forecast({ data, unit }) {
           key={day.key}
           variants={item}
           whileHover={{ y: -6, scale: 1.06 }}
-          className="rounded-2xl border border-white/30 bg-white/20 p-2 text-center text-sm shadow-lg backdrop-blur-md"
+          className={`rounded-2xl border p-2 text-center text-sm shadow-lg backdrop-blur-md ${theme.card}`}
         >
-          <p className="font-medium">
+          <p className="font-semibold">
             {index === 0
               ? "Today"
               : new Date(day.key + "T00:00:00Z").toLocaleDateString("en-US", {
@@ -71,10 +71,10 @@ function Forecast({ data, unit }) {
           <img
             src={`https://openweathermap.org/img/wn/${day.icon}.png`}
             alt={day.description}
-            className="mx-auto"
+            className="mx-auto drop-shadow"
           />
-          <p className="font-semibold">{convert(day.max)}°</p>
-          <p className="opacity-60">{convert(day.min)}°</p>
+          <p className="font-bold">{convert(day.max)}°</p>
+          <p className={`font-medium ${theme.muted}`}>{convert(day.min)}°</p>
         </motion.div>
       ))}
     </motion.div>
