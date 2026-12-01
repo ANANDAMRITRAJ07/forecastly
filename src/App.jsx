@@ -116,7 +116,7 @@ function App() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-6 text-center text-4xl font-extrabold drop-shadow"
         >
-          Weather App ⛅
+          Forecastly ⛅
         </motion.h1>
 
         <SearchBar
