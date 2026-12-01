@@ -1,8 +1,9 @@
+import { motion } from "framer-motion";
+
 function groupByDay(list, tzOffset) {
   const days = {};
 
   list.forEach((item) => {
-    // Shift the timestamp by the city's offset so UTC getters give local time
     const local = new Date((item.dt + tzOffset) * 1000);
     const key = local.toISOString().slice(0, 10);
 
@@ -17,7 +18,6 @@ function groupByDay(list, tzOffset) {
   });
 
   return Object.values(days).map((day) => {
-    // Use the reading closest to midday as the day's icon
     const midday = day.items.reduce((best, cur) =>
       Math.abs(cur.hour - 12) < Math.abs(best.hour - 12) ? cur : best
     );
@@ -32,16 +32,33 @@ function groupByDay(list, tzOffset) {
   });
 }
 
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.1, delayChildren: 0.3 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 25 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 140, damping: 14 } },
+};
+
 function Forecast({ data, unit }) {
   const days = groupByDay(data.list, data.city.timezone).slice(0, 5);
   const convert = (c) => Math.round(unit === "C" ? c : (c * 9) / 5 + 32);
 
   return (
-    <div className="mt-6 grid grid-cols-5 gap-2">
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="mt-4 grid grid-cols-5 gap-2"
+    >
       {days.map((day, index) => (
-        <div
+        <motion.div
           key={day.key}
-          className="rounded-xl bg-white p-3 text-center text-sm shadow"
+          variants={item}
+          whileHover={{ y: -6, scale: 1.06 }}
+          className="rounded-2xl border border-white/30 bg-white/20 p-2 text-center text-sm shadow-lg backdrop-blur-md"
         >
           <p className="font-medium">
             {index === 0
@@ -57,10 +74,10 @@ function Forecast({ data, unit }) {
             className="mx-auto"
           />
           <p className="font-semibold">{convert(day.max)}°</p>
-          <p className="text-slate-500">{convert(day.min)}°</p>
-        </div>
+          <p className="opacity-60">{convert(day.min)}°</p>
+        </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }
 

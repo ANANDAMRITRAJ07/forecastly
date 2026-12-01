@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
 import Forecast from "./components/Forecast";
+import WeatherBackground from "./components/WeatherBackground";
 import { getTheme } from "./utils/getTheme";
 
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
@@ -101,34 +103,60 @@ function App() {
   }, []);
 
   return (
-    <main className={`min-h-screen px-4 py-16 ${theme.bg} ${theme.text}`}>
-      <div className="mx-auto max-w-md">
-        <h1 className="mb-6 text-center text-3xl font-bold">Weather App</h1>
+    <main className={`relative min-h-screen px-4 py-16 ${theme.text}`}>
+      <WeatherBackground theme={theme} />
+
+      <div className="relative z-10 mx-auto max-w-md">
+        <motion.h1
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 text-center text-4xl font-extrabold drop-shadow"
+        >
+          Weather App ⛅
+        </motion.h1>
 
         <SearchBar onSearch={fetchWeather} />
 
-        <button
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
           onClick={fetchByLocation}
-          className="mt-3 w-full rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-900 shadow hover:bg-slate-50"
+          className="mt-3 w-full rounded-xl border border-white/30 bg-white/20 px-4 py-2 text-sm font-medium shadow-lg backdrop-blur-md"
         >
           📍 Use my location
-        </button>
+        </motion.button>
 
-        {loading && <p className="mt-6 text-center">Loading...</p>}
+        {loading && (
+          <div className="mt-10 flex justify-center">
+            <motion.div
+              className="h-10 w-10 rounded-full border-4 border-white/30 border-t-white"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
+            />
+          </div>
+        )}
+
         {error && (
-          <p className="mt-6 rounded-lg bg-white p-3 text-center text-red-600 shadow">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, x: [0, -8, 8, -6, 6, 0] }}
+            transition={{ duration: 0.5 }}
+            className="mt-6 rounded-xl bg-white p-3 text-center text-red-600 shadow-lg"
+          >
             {error}
-          </p>
+          </motion.p>
         )}
 
         {weather && (
           <>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.92 }}
               onClick={toggleUnit}
-              className="mt-4 rounded-lg bg-white px-4 py-1 text-sm font-medium text-slate-900 shadow"
+              className="mt-4 rounded-full border border-white/30 bg-white/20 px-4 py-1 text-sm font-medium shadow backdrop-blur-md"
             >
               Switch to °{unit === "C" ? "F" : "C"}
-            </button>
+            </motion.button>
             <WeatherCard data={weather} unit={unit} />
             {forecast && <Forecast data={forecast} unit={unit} />}
           </>

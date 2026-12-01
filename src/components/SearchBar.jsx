@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 function SearchBar({ onSearch }) {
   const [city, setCity] = useState("");
@@ -17,14 +18,16 @@ function SearchBar({ onSearch }) {
         value={city}
         onChange={(e) => setCity(e.target.value)}
         placeholder="Search city..."
-        className="flex-1 rounded-lg border border-slate-300 px-4 py-2 outline-none focus:border-sky-500"
+        className="flex-1 rounded-xl border border-white/30 bg-white/20 px-4 py-3 text-inherit shadow-lg backdrop-blur-md outline-none placeholder:text-inherit placeholder:opacity-60 focus:border-white/70 focus:bg-white/30"
       />
-      <button
+      <motion.button
         type="submit"
-        className="rounded-lg bg-sky-600 px-5 py-2 font-medium text-white hover:bg-sky-700"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.92 }}
+        className="rounded-xl bg-white px-5 py-3 font-semibold text-slate-900 shadow-lg"
       >
         Search
-      </button>
+      </motion.button>
     </form>
   );
 }
